@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KIT PANEL — OFFICIAL V1.0</title>
+<style>
+:root {
+  --bg: #101010;
+  --card: #202020;
+  --accent: #D62828;
+  --text: #fff;
+  --muted: #aaa;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+}
+button, input, textarea, select {
+  font: inherit;
+}
+button {
+  border: 0;
+  cursor: pointer;
+}
+#boot {
+  min-height: 100vh;
+  background: #050505;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 25px;
+}
+.boot-box { width: min(600px, 100%); }
+.boot-logo {
+  color: var(--accent);
+  font-size: 64px;
+  font-weight: 900;
+  letter-spacing: 12px;
+}
+.binary { color: #777; font-family: monospace; line-height: 1.8; }
+.terminal {
+  margin-top: 25px;
+  padding: 20px;
+  border: 1px solid #333;
+  background: #090909;
+  border-radius: 12px;
+  min-height: 180px;
+  font-family: monospace;
+  color: #bbb;
+}
+.terminal p { margin: 10px 0; }
+.progress {
+  height: 8px;
+  background: #292929;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 20px 0;
+}
+.progress-fill {
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  transition: width .6s;
+}
+.primary {
+  background: var(--accent);
+  color: white;
+  padding: 12px 18px;
+  border-radius: 9px;
+  font-weight: bold;
+}
+.secondary {
+  background: #333;
+  color: white;
+  padding: 10px 14px;
+  border-radius: 8px;
+}
+#app { display: none; }
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px;
+  border-bottom: 1px solid #333;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-icon {
+  background: var(--accent);
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 23px;
+  font-weight: bold;
+}
+.brand small { color: var(--muted); display: block; margin-top: 4px; }
+.online { color: #54d68b; font-size: 12px; }
+.layout {
+  display: flex;
+  max-width: 1400px;
+  margin: auto;
+  min-height: calc(100vh - 76px);
+}
+nav {
+  width: 210px;
+  padding: 20px 12px;
+  border-right: 1px solid #333;
+  flex-shrink: 0;
+}
+nav button {
+  width: 100%;
+  padding: 13px;
+  text-align: left;
+  background: transparent;
+  color: var(--muted);
+  border-radius: 9px;
+  margin-bottom: 5px;
+}
+nav button.active, nav button:hover {
+  background: var(--accent);
+  color: white;
+}
+main { flex: 1; padding: 28px; min-width: 0; }
+.page { display: none; }
+.page.active { display: block; }
+h1 { margin-top: 0; }
+.muted { color: var(--muted); }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 15px;
+}
+.card {
+  background: var(--card);
+  border: 1px solid #333;
+  padding: 18px;
+  border-radius: 13px;
+  margin-bottom: 15px;
+}
+.card h3 { margin-top: 0; }
+.stat { font-size: 28px; font-weight: bold; color: var(--accent); }
+.app-card { display: flex; flex-direction: column; gap: 10px; }
+.app-card button { margin-top: auto; }
+input, textarea, select {
+  background: #111;
+  color: white;
+  border: 1px solid #444;
+  border-radius: 8px;
+  padding: 11px;
+  width: 100%;
+  margin: 5px 0 10px;
+}
+textarea { min-height: 180px; resize: vertical; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.row > * { flex: 1; }
+.task {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-bottom: 1px solid #444;
+}
+.task input { width: auto; margin: 0; }
+.task.done span { text-decoration: line-through; color: #888; }
+.delete { background: #552222; color: white; padding: 7px 10px; border-radius: 7px; }
+.palette { display: flex; flex-wrap: wrap; gap: 10px; }
+.color {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  border: 2px solid #777;
+}
+.result {
+  font-size: 24px;
+  color: var(--accent);
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+footer { color: var(--muted); font-size: 12px; margin-top: 35px; }
+@media(max-width:700px) {
+  .layout { display: block; }
+  nav {
+    width: 100%;
+    display: flex;
+    overflow-x: auto;
+    border-right: 0;
+    border-bottom: 1px solid #333;
+    padding: 8px;
+  }
+  nav button { width: auto; white-space: nowrap; }
+  main { padding: 18px; }
+  header { padding: 14px; }
+}
+</style>
+</head>
+<body>
+
+<section id="boot">
+  <div class="boot-box">
+    <div class="boot-logo">K I T</div>
+    <div class="binary">
+      K: 01001011<br>
+      I: 01001001<br>
+      T: 01010100
+    </div>
+    <div class="terminal">
+      <div id="boot-lines">SYSTEM STANDBY...</div>
+      <div class="progress"><div class="progress-fill" id="progress"></div></div>
+      <div id="percent">0%</div>
+    </div>
+    <button class="primary" id="boot-button" onclick="bootNext()">START BOOT SEQUENCE</button>
+  </div>
+</section>
+
+<div id="app">
+<header>
+  <div class="brand">
+    <div class="brand-icon">K</div>
+    <div><strong>KIT PANEL</strong><small>OFFICIAL V1.0</small></div>
+  </div>
+  <span class="online">● ONLINE</span>
+</header>
+
+<div class="layout">
+<nav id="navigation">
+  <button class="active" onclick="showPage('start',this)">⌂ Start</button>
+  <button onclick="showPage('apps',this)">▦ Aplikacje</button>
+  <button onclick="showPage('tools',this)">⚙ Narzędzia</button>
+  <button onclick="showPage('tasks',this)">✓ Zadania</button>
+  <button onclick="showPage('notes',this)">▤ Notatki</button>
+  <button onclick="showPage('fun',this)">✦ Fun</button>
+  <button onclick="showPage('settings',this)">⚙ Ustawienia</button>
+</nav>
+
+<main>
+<section class="page active" id="start">
+  <h1>Witaj w KIT!</h1>
+  <p class="muted">Twoje centrum aplikacji i narzędzi.</p>
+  <div class="grid">
+    <div class="card"><div class="muted">Aplikacje</div><div class="stat" id="app-count">8</div></div>
+    <div class="card"><div class="muted">Niedokończone zadania</div><div class="stat" id="task-count">0</div></div>
+  </div>
+  <div class="card">
+    <h3>Szybki dostęp</h3>
+    <div class="grid" id="quick-apps"></div>
+  </div>
+  <div class="card">
+    <h3>Cytat dnia</h3>
+    <p id="quote">Małe kroki prowadzą do wielkich rzeczy.</p>
+    <button class="secondary" onclick="newQuote()">Nowy cytat</button>
+  </div>
+</section>
+
+<section class="page" id="apps">
+  <h1>Aplikacje</h1>
+  <input id="app-search" placeholder="Szukaj aplikacji..." oninput="renderApps()">
+  <div class="grid" id="app-list"></div>
+  <div class="card">
+    <h3>Dodaj własną aplikację</h3>
+    <input id="new-app-name" placeholder="Nazwa aplikacji">
+    <input id="new-app-url" placeholder="Adres URL">
+    <input id="new-app-icon" placeholder="Ikona (np. ★)">
+    <button class="primary" onclick="addApp()">Dodaj aplikację</button>
+  </div>
+</section>
+
+<section class="page" id="tools">
+  <h1>Narzędzia</h1>
+  <div class="card">
+    <h3>Kalkulator</h3>
+    <div class="row">
+      <input type="number" id="num1" placeholder="Liczba 1">
+      <select id="operation">
+        <option value="+">+</option><option value="-">−</option>
+        <option value="*">×</option><option value="/">÷</option>
+      </select>
+      <input type="number" id="num2" placeholder="Liczba 2">
+    </div>
+    <button class="primary" onclick="calculate()">Oblicz</button>
+    <p class="result" id="calc-result">Wynik: —</p>
+  </div>
+  <div class="card">
+    <h3>Generator haseł</h3>
+    <input id="password" readonly placeholder="Twoje hasło">
+    <div class="row">
+      <button class="primary" onclick="generatePassword()">Generuj</button>
+      <button class="secondary" onclick="copyPassword()">Kopiuj</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Timer</h3>
+    <input type="number" id="timer-minutes" placeholder="Czas w minutach">
+    <button class="primary" onclick="setTimer()">Ustaw timer</button>
+    <p id="timer-result" class="result">—</p>
+  </div>
+</section>
+
+<section class="page" id="tasks">
+  <h1>Zadania</h1>
+  <div class="card">
+    <div class="row">
+      <input id="task-input" placeholder="Wpisz nowe zadanie">
+      <button class="primary" onclick="addTask()">Dodaj</button>
+    </div>
+    <p class="muted" id="task-progress">0 / 0 ukończonych</p>
+    <div id="task-list"></div>
+    <button class="secondary" onclick="clearDone()">Usuń ukończone</button>
+  </div>
+</section>
+
+<section class="page" id="notes">
+  <h1>Notatki</h1>
+  <div class="card">
+    <textarea id="notes-text" placeholder="Zapisz tutaj swoje notatki..."></textarea>
+    <div class="row">
+      <button class="primary" onclick="copyNotes()">Kopiuj notatkę</button>
+      <button class="secondary" onclick="clearNotes()">Wyczyść</button>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="fun">
+  <h1>Fun Zone</h1>
+  <div class="card">
+    <h3>Rzut kostką</h3>
+    <div class="result" id="dice-result">🎲 —</div>
+    <button class="primary" onclick="rollDice()">Rzuć kostką</button>
+  </div>
+  <div class="card">
+    <h3>Ciekawostka</h3>
+    <p id="fact">Kliknij przycisk, aby poznać ciekawostkę.</p>
+    <button class="primary" onclick="newFact()">Losuj ciekawostkę</button>
+  </div>
+</section>
+
+<section class="page" id="settings">
+  <h1>Ustawienia</h1>
+  <div class="card">
+    <h3>Język</h3>
+    <select id="language" onchange="setLanguage(this.value)">
+      <option value="pl">Polski</option>
+      <option value="en">English</option>
+    </select>
+    <p class="muted">Wybór języka jest dostępny, ale nie wszystkie elementy panelu są przetłumaczone.</p>
+  </div>
+  <div class="card">
+    <h3>Kolor tła HUD</h3>
+    <div class="palette" id="background-palette"></div>
+  </div>
+  <div class="card">
+    <h3>Kolor akcentu</h3>
+    <div class="palette" id="accent-palette"></div>
+  </div>
+  <div class="card">
+    <h3>Podgląd</h3>
+    <div class="card">
+      <strong>KIT PANEL</strong>
+      <p>Tak wygląda wybrany styl.</p>
+      <button class="primary">Przykładowy przycisk</button>
+    </div>
+  </div>
+  <button class="secondary" onclick="resetSettings()">Przywróć ustawienia domyślne</button>
+</section>
+<footer>KIT PANEL — OFFICIAL V1.0</footer>
+</main>
+</div>
+</div>
+
+<script>
+const bootMessages = [
+  "INITIALIZING SYSTEM...",
+  "LOADING KERNEL...",
+  "CONNECTING MODULES...",
+  "PREPARING INTERFACE...",
+  "SYSTEM READY."
+];
+let bootStage = 0;
+
+function bootNext() {
+  const button = document.getElementById("boot-button");
+  if (bootStage === 0) button.textContent = "NEXT LOADING STAGE";
+  if (bootStage < 5) {
+    bootStage++;
+    document.getElementById("boot-lines").innerHTML =
+      bootMessages.slice(0, bootStage).map(x => "<p>› " + x + "</p>").join("");
+    document.getElementById("progress").style.width = (bootStage * 20) + "%";
+    document.getElementById("percent").textContent = (bootStage * 20) + "%";
+  }
+  if (bootStage === 5) {
+    button.textContent = "ENTER KIT PANEL";
+    button.onclick = () => {
+      document.getElementById("boot").style.display = "none";
+      document.getElementById("app").style.display = "block";
+    };
+  }
+}
+
+const builtInApps = [
+  {name:"YouTube",url:"https://youtube.com",icon:"▶"},
+  {name:"TikTok",url:"https://tiktok.com",icon:"♪"},
+  {name:"Discord",url:"https://discord.com/app",icon:"◉"},
+  {name:"Google",url:"https://google.com",icon:"G"},
+  {name:"Twitch",url:"https://twitch.tv",icon:"▣"},
+  {name:"Spotify",url:"https://open.spotify.com",icon:"♫"},
+  {name:"Chess.com",url:"https://chess.com",icon:"♟"},
+  {name:"ChatGPT",url:"https://chatgpt.com",icon:"✧"}
+];
+let customApps = [];
+let tasks = [];
+
+function showPage(id,button) {
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
+}
+function allApps(){return [...builtInApps,...customApps];}
+
+function renderApps() {
+  const query = document.getElementById("app-search").value.toLowerCase();
+  const apps = allApps().filter(a=>a.name.toLowerCase().includes(query));
+  document.getElementById("app-list").innerHTML = apps.map((a)=>{
+    const custom = customApps.includes(a);
+    return `<div class="card app-card">
+      <div class="result">${escapeHTML(a.icon || "◆")}</div>
+      <strong>${escapeHTML(a.name)}</strong>
+      <button class="primary" onclick="window.open('${escapeAttr(a.url)}','_blank')">Uruchom</button>
+      ${custom ? `<div class="row">
+        <button class="secondary" onclick="editApp(${customApps.indexOf(a)})">Edytuj</button>
+        <button class="delete" onclick="deleteApp(${customApps.indexOf(a)})">Usuń</button>
+      </div>` : ""}
+    </div>`;
+  }).join("");
+  document.getElementById("app-count").textContent = allApps().length;
+  document.getElementById("quick-apps").innerHTML = allApps().slice(0,4).map(a=>
+    `<button class="secondary" onclick="window.open('${escapeAttr(a.url)}','_blank')">${escapeHTML(a.icon)} ${escapeHTML(a.name)}</button>`
+  ).join("");
+}
+function escapeHTML(s) {
+  return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function escapeAttr(s) { return String(s).replace(/['"\\]/g,""); }
+function addApp() {
+  const name=document.getElementById("new-app-name").value.trim();
+  let url=document.getElementById("new-app-url").value.trim();
+  const icon=document.getElementById("new-app-icon").value.trim() || "◆";
+  if(!name || !url) return alert("Wpisz nazwę i adres aplikacji.");
+  if(!/^https?:\/\//i.test(url)) url="https://"+url;
+  customApps.push({name,url,icon});
+  document.getElementById("new-app-name").value="";
+  document.getElementById("new-app-url").value="";
+  document.getElementById("new-app-icon").value="";
+  renderApps();
+}
+function editApp(i) {
+  const a=customApps[i];
+  const name=prompt("Nowa nazwa:",a.name);
+  if(name===null)return;
+  const url=prompt("Nowy adres:",a.url);
+  if(url===null)return;
+  a.name=name.trim() || a.name;
+  a.url=/^https?:\/\//i.test(url)?url:"https://"+url;
+  renderApps();
+}
+function deleteApp(i) {
+  if(confirm("Usunąć aplikację?")) {customApps.splice(i,1);renderApps();}
+}
+
+function calculate() {
+  const a=Number(document.getElementById("num1").value);
+  const b=Number(document.getElementById("num2").value);
+  const op=document.getElementById("operation").value;
+  if(document.getElementById("num1").value==="" || document.getElementById("num2").value==="")return;
+  let result;
+  if(op==="+")result=a+b;
+  if(op==="-")result=a-b;
+  if(op==="*")result=a*b;
+  if(op==="/")result=b===0?"Nie można dzielić przez zero":a/b;
+  document.getElementById("calc-result").textContent="Wynik: "+result;
+}
+function generatePassword() {
+  const chars="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
+  let password="";
+  for(let i=0;i<16;i++)password+=chars[Math.floor(Math.random()*chars.length)];
+  document.getElementById("password").value=password;
+}
+function copyPassword() {
+  navigator.clipboard.writeText(document.getElementById("password").value);
+}
+function setTimer() {
+  const n=Number(document.getElementById("timer-minutes").value);
+  document.getElementById("timer-result").textContent=n>0?n+" minut — ustawiono":"Wpisz poprawny czas.";
+}
+function addTask() {
+  const input=document.getElementById("task-input");
+  if(!input.value.trim())return;
+  tasks.push({text:input.value.trim(),done:false});
+  input.value="";
+  renderTasks();
+}
+function renderTasks() {
+  const list=document.getElementById("task-list");
+  list.innerHTML=tasks.map((t,i)=>`<div class="task ${t.done?"done":""}">
+    <input type="checkbox" ${t.done?"checked":""} onchange="toggleTask(${i})">
+    <span>${escapeHTML(t.text)}</span>
+    <button class="delete" onclick="deleteTask(${i})">Usuń</button>
+  </div>`).join("");
+  const done=tasks.filter(t=>t.done).length;
+  document.getElementById("task-progress").textContent=done+" / "+tasks.length+" ukończonych";
+  document.getElementById("task-count").textContent=tasks.length-done;
+}
+function toggleTask(i){tasks[i].done=!tasks[i].done;renderTasks();}
+function deleteTask(i){tasks.splice(i,1);renderTasks();}
+function clearDone(){tasks=tasks.filter(t=>!t.done);renderTasks();}
+function copyNotes(){navigator.clipboard.writeText(document.getElementById("notes-text").value);}
+function clearNotes(){document.getElementById("notes-text").value="";}
+const quotes=[
+  "Małe kroki prowadzą do wielkich rzeczy.",
+  "Nie musisz być najlepszy. Wystarczy, że się rozwijasz.",
+  "Każdy ekspert kiedyś zaczynał.",
+  "Działaj, testuj, ulepszaj."
+];
+function newQuote(){document.getElementById("quote").textContent=quotes[Math.floor(Math.random()*quotes.length)];}
+function rollDice(){document.getElementById("dice-result").textContent="🎲 "+(Math.floor(Math.random()*6)+1);}
+const facts=[
+  "Ośmiornice mają trzy serca.",
+  "Miód może zachować trwałość przez bardzo długi czas.",
+  "Na Wenus dzień trwa dłużej niż rok.",
+  "Rekiny są starsze od drzew."
+];
+function newFact(){document.getElementById("fact").textContent=facts[Math.floor(Math.random()*facts.length)];}
+
+const backgrounds=["#101010","#FFFFFF","#DADADA","#101B35","#F5E6CC","#FFFF00"];
+const accents=["#D62828","#2878D6","#873BCE","#159957","#E87922","#E34B9A","#00AFC5","#FFFFFF"];
+function makePalette(id,colors,variable) {
+  document.getElementById(id).innerHTML=colors.map(c=>
+    `<button class="color" style="background:${c}" title="${c}" onclick="setColor('${variable}','${c}')"></button>`
+  ).join("");
+}
+function setColor(variable,color) {
+  document.documentElement.style.setProperty(variable,color);
+  updateContrast();
+}
+function updateContrast() {
+  const bg=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+  const light=["#FFFFFF","#DADADA","#F5E6CC","#FFFF00"].includes(bg.toUpperCase());
+  document.documentElement.style.setProperty("--text",light?"#111111":"#FFFFFF");
+  document.querySelectorAll("input,textarea,select").forEach(el=>{
+    el.style.color=light?"#111":"white";
+    el.style.background=light?"#f5f5f5":"#111";
+  });
+}
+function setLanguage(lang){document.documentElement.lang=lang;}
+function resetSettings() {
+  setColor("--bg","#101010");
+  setColor("--accent","#D62828");
+  document.getElementById("language").value="pl";
+  setLanguage("pl");
+}
+makePalette("background-palette",backgrounds,"--bg");
+makePalette("accent-palette",accents,"--accent");
+renderApps();
+renderTasks();
+</script>
+</body>
+    </html>
