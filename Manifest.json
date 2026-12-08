@@ -1,0 +1,11 @@
+{
+  "name": "KIT PANEL",
+  "short_name": "KIT",
+  "description": "Twoje osobiste centrum aplikacji i narzędzi",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101010",
+  "theme_color": "#D62828"
+}
